@@ -1,0 +1,166 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.local/keystroke-telemetry/v1.0.0/schema.json",
+  "title": "KeystrokeDynamicsTelemetryExport",
+  "description": "Schema defining the exported wrapper, feature index map, trained cadence baseline, raw keystroke training samples, and authentication probe audit history.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_definition", "data"],
+  "properties": {
+    "schema_definition": {
+      "description": "Self-embedded JSON Schema (Draft 2020-12) describing the telemetry payload structure.",
+      "$ref": "#"
+    },
+    "data": {
+      "$ref": "#/$defs/TelemetryData"
+    }
+  },
+  "$defs": {
+    "TelemetryData": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "exported_at",
+        "environment",
+        "feature_map",
+        "baseline_model",
+        "training_samples",
+        "probe_history"
+      ],
+      "properties": {
+        "schema_version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "exported_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "environment": {
+          "$ref": "#/$defs/EnvironmentInfo"
+        },
+        "feature_map": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/FeatureMapEntry"
+          }
+        },
+        "baseline_model": {
+          "$ref": "#/$defs/BaselineModel"
+        },
+        "training_samples": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TrainingSample"
+          }
+        },
+        "probe_history": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ProbeRecord"
+          }
+        }
+      }
+    },
+    "EnvironmentInfo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["user_agent", "platform", "clock_source", "target_length"],
+      "properties": {
+        "user_agent": {
+          "type": "string",
+          "minLength": 1
+        },
+        "platform": {
+          "type": "string",
+          "minLength": 1
+        },
+        "clock_source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target_length": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "FeatureMapEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["index", "metric", "key_index", "label", "unit"],
+      "properties": {
+        "index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "metric": {
+          "type": "string",
+          "enum": ["dwell", "flight"]
+        },
+        "key_index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "unit": {
+          "type": "string",
+          "const": "ms"
+        }
+      }
+    },
+    "BaselineModel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["trained", "sample_count", "std_floor_ms", "means_ms", "stds_ms"],
+      "properties": {
+        "trained": {
+          "type": "boolean"
+        },
+        "sample_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "std_floor_ms": {
+          "type": "number",
+          "minimum": 0
+        },
+        "means_ms": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "stds_ms": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "RawKeyEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["position", "code", "down_ms", "up_ms", "dwell_ms"],
+      "properties": {
+        "position": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "down_ms": {
+          "type": "number"
+        },
+        "up_ms": {
+          "type": "number"
+        },
